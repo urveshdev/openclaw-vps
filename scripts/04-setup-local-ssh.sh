@@ -7,7 +7,8 @@ set -euo pipefail
 #=============================================================
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/server-info.env"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$PROJECT_DIR/server-info.env"
 
 echo "================================================"
 echo "  Local SSH Config Setup"

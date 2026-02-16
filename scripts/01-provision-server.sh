@@ -7,7 +7,8 @@ set -euo pipefail
 #=============================================================
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/.env"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$PROJECT_DIR/.env"
 
 echo "================================================"
 echo "  Hetzner VPS Provisioner for OpenClaw"
@@ -30,7 +31,7 @@ echo "  ✓ Token verified"
 # --- Generate SSH key ---
 echo ""
 echo "[2/5] Generating SSH key pair..."
-SSH_KEY_PATH="$SCRIPT_DIR/openclaw_ed25519"
+SSH_KEY_PATH="$PROJECT_DIR/openclaw_ed25519"
 
 if [ -f "$SSH_KEY_PATH" ]; then
   echo "  SSH key already exists at $SSH_KEY_PATH"
@@ -87,16 +88,16 @@ echo "  ✓ SSH key uploaded (ID: $SSH_KEY_ID)"
 
 # --- Create server ---
 echo ""
-echo "[4/5] Provisioning CX22 server (Ubuntu 24.04, Falkenstein)..."
+echo "[4/5] Provisioning CAX21 server (Ubuntu 24.04, Nuremberg)..."
 
 SERVER_RESPONSE=$(curl -s -X POST \
   -H "Authorization: Bearer $HETZNER_API_TOKEN" \
   -H "Content-Type: application/json" \
   -d "{
     \"name\": \"openclaw-vps\",
-    \"server_type\": \"cx22\",
+    \"server_type\": \"cax21\",
     \"image\": \"ubuntu-24.04\",
-    \"location\": \"fsn1\",
+    \"location\": \"nbg1\",
     \"ssh_keys\": [$SSH_KEY_ID],
     \"start_after_create\": true
   }" \
@@ -111,7 +112,7 @@ if [ -z "$SERVER_IP" ]; then
   echo ""
   echo "Common fixes:"
   echo "  - Server name 'openclaw-vps' may already exist. Delete it in Hetzner console or use a different name."
-  echo "  - Server type 'cx22' may not be available. Try 'cpx21' instead."
+  echo "  - Server type 'cax21' may not be available. Check Hetzner API for alternatives."
   echo "  - You may have hit a resource limit. Check Hetzner console."
   exit 1
 fi
@@ -137,7 +138,7 @@ for i in $(seq 1 30); do
 done
 
 # --- Save server info ---
-cat > "$SCRIPT_DIR/server-info.env" << EOF
+cat > "$PROJECT_DIR/server-info.env" << EOF
 SERVER_IP=$SERVER_IP
 SERVER_ID=$SERVER_ID
 SSH_KEY_PATH=$SSH_KEY_PATH

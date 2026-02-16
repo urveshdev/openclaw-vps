@@ -8,7 +8,8 @@ set -euo pipefail
 #=============================================================
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-source "$SCRIPT_DIR/server-info.env"
+PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+source "$PROJECT_DIR/server-info.env"
 
 echo "================================================"
 echo "  Server Hardening Script"
@@ -84,13 +85,13 @@ SSHEOF
 
 # Test before applying
 if sshd -t; then
-  systemctl restart sshd
+  systemctl restart ssh
   echo "  ✓ SSH hardened (port 2222, key-only, no root)"
 else
   echo "  ERROR: SSH config test failed, reverting"
   cp /etc/ssh/sshd_config.bak /etc/ssh/sshd_config
   rm -f /etc/ssh/sshd_config.d/hardened.conf
-  systemctl restart sshd
+  systemctl restart ssh
   exit 1
 fi
 
@@ -184,7 +185,7 @@ echo "================================================"
 echo ""
 
 # Update server-info with new port
-sed -i.bak 's/SSH_PORT=22/SSH_PORT=2222/' "$SCRIPT_DIR/server-info.env"
+sed -i.bak 's/SSH_PORT=22/SSH_PORT=2222/' "$PROJECT_DIR/server-info.env"
 
 echo "Testing SSH on port 2222 as deploy user..."
 sleep 2
