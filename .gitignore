@@ -1,0 +1,11 @@
+# Secrets — never commit these
+.env
+server-info.env
+server-info.env.bak
+
+# SSH keys
+openclaw_ed25519
+openclaw_ed25519.pub
+
+# macOS
+.DS_Store
